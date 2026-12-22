@@ -1,0 +1,7 @@
+# Kept on this computer only, never uploaded
+_backup*
+_original/
+/*.mp4
+/*.mov
+
+.DS_Store
