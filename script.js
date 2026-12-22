@@ -75,13 +75,18 @@
   /* ================= Headlines and entrances ================= */
 
   // Headlines are readable at once in the system font. When Archivo is in, each word takes its fitted width.
+  // On a first visit Safari can get here before it has read the page's font rules. It then answers with an empty
+  // list, so the question is asked again on the next frame.
   const typeIn = new Promise((resolve) => {
     if (!document.fonts) return;
-    document.fonts.load('860 40px Archivo').then((faces) => {
-      if (!faces.length) return;
-      root.classList.add('type-in');
-      resolve();
+    let tries = 0;
+    const ask = () => document.fonts.load('860 40px Archivo').then((faces) => {
+      if (faces.length) {
+        root.classList.add('type-in');
+        resolve();
+      } else if (++tries < 120) requestAnimationFrame(ask);
     }, () => {});
+    ask();
   });
 
   const entrances = $$('.block:not(#headline), .feature-body, .about-body > *, .contact-sub, .contact-body');
