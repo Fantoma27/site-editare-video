@@ -1,61 +1,93 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vicentiu Muraru | Short-Form Video Editor for Brands and Creators</title>
-<meta name="description" content="Video editor for brands and creators. Reels, TikToks, YouTube Shorts, social ads and long-form YouTube, plus sound design and color grading.">
-<link rel="canonical" href="https://vicentiuvisuals.com/">
+<title>Editare video pentru Reels, TikTok și YouTube | Vicentiu Visuals</title>
+<meta name="description" content="Editor video pentru afaceri și creatori: Reels, TikTok, Shorts, reclame și clipuri lungi de YouTube, cu montaj, sound design și color grading. Vezi clipurile și scrie-mi.">
 <meta name="theme-color" content="#0b0b0d">
 
+<!--
+  ===================== SITE ADDRESS: the only place to change it =====================
+  These lines need the full address, because WhatsApp, Instagram, Facebook and Google do not
+  accept relative links. They use the address that works today.
+  Once vicentiuvisuals.com is registered AND opens this site, replace
+      https://vicentiuvisuals.netlify.app
+  with
+      https://vicentiuvisuals.com
+  in every line down to "end of site address". Nothing else on the page contains the address.
+-->
+<link rel="canonical" href="https://vicentiuvisuals.netlify.app/">
+<meta property="og:url" content="https://vicentiuvisuals.netlify.app/">
+<meta property="og:image" content="https://vicentiuvisuals.netlify.app/assets/img/share.jpg?v=8">
+<!-- Tells Google the site's name and who is behind it. Visitors do not see it. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {"@type": "WebSite", "name": "Vicentiu Visuals", "url": "https://vicentiuvisuals.netlify.app/", "inLanguage": "ro"},
+    {"@type": "Person", "name": "Vicentiu Muraru", "jobTitle": "Editor video", "url": "https://vicentiuvisuals.netlify.app/",
+     "knowsAbout": ["editare video", "Reels", "TikTok", "YouTube", "sound design", "color grading"],
+     "sameAs": ["https://www.instagram.com/vic3nt1u/", "https://www.linkedin.com/in/vicentiu-muraru-a235ba1b4/"]}
+  ]
+}
+</script>
+<!-- ===================== end of site address ===================== -->
+
 <meta property="og:type" content="website">
+<meta property="og:locale" content="ro_RO">
 <meta property="og:site_name" content="Vicentiu Visuals">
-<meta property="og:url" content="https://vicentiuvisuals.com/">
-<meta property="og:title" content="Vicentiu Muraru | Video Editor for Brands and Creators">
-<meta property="og:description" content="Short-form edits that keep people watching. Scrub through the reels and start a project.">
-<meta property="og:image" content="https://vicentiuvisuals.com/assets/img/share.jpg">
+<meta property="og:title" content="Clipuri peste care nu dai scroll | Vicentiu Muraru, editor video">
+<meta property="og:description" content="Reels, TikTok și YouTube, montate din filmările tale. Vezi clipurile și scrie-mi.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Short-form edits that keep people watching. 1.3M+ views across edited client content.">
+<meta property="og:image:alt" content="Clipuri peste care nu dai scroll. Editare video pentru Reels, TikTok și YouTube.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Vicentiu Muraru | Video Editor for Brands and Creators">
-<meta name="twitter:description" content="Short-form edits that keep people watching. Scrub through the reels and start a project.">
-<meta name="twitter:image" content="https://vicentiuvisuals.com/assets/img/share.jpg">
 
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bebas+Neue&family=Martian+Mono:wdth,wght@75,400&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add('js');</script>
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<script>
+  // Some styles count on script.js. If it does not arrive, they are switched off and every section stays open.
+  document.documentElement.classList.add('js');
+  addEventListener('error', (event) => { if (event.target.id === 'mainScript') document.documentElement.classList.remove('js'); }, true);
+</script>
+<!--
+  Fonts are served from this site, so nothing is requested from Google. Text shows at once in the system font.
+  The files hold only the characters used in English and Romanian; any other character uses the system font.
+-->
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/archivo.woff2" crossorigin>
+<!-- ?v= is a version number. Raise it here, and next to contact.js and script.js at the end of the page, whenever
+     that file changes. Browsers keep the old file until the number changes (see _headers). -->
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">Sari la conținut</a>
 
 <!--
-  SECTION NAVIGATOR. On wide screens it is the timeline in the header. Under 768px the same
-  <nav> becomes the thumb dock at the bottom. Each link needs a matching section id.
+  SECTION NAVIGATOR. It always sits at the top of the screen, so it can never
+  cover a button. On phones it slides away while reading down and returns on the first scroll up.
+  Each link needs a matching section id.
 -->
 <header class="bar">
   <!-- TEMPORARY LOGO: replace this <svg> with the final logo (and assets/img/favicon.svg). -->
-  <a class="mark" href="#hero" aria-label="Vicentiu Visuals, back to top">
+  <a class="mark" href="#hero" aria-label="Vicentiu Visuals, înapoi sus">
     <svg viewBox="0 0 40 28" width="40" height="28" fill="none" stroke="currentColor" stroke-width="3.6" aria-hidden="true"><path d="M2 4l7 19L16 4M21.500 25V4M36.500 25V4"/><path class="mark-accent" d="M21.500 5l7.500 12 7.500-12"/></svg>
   </a>
-  <span class="bar-name">Vicentiu Muraru</span>
-  <nav class="nav" id="nav" aria-label="Sections">
+  <nav class="nav" id="nav" aria-label="Secțiuni">
     <div class="track" id="track">
       <div class="track-fill" id="trackFill" aria-hidden="true"></div>
       <a class="tick" href="#hero"><span>Intro</span></a>
-      <a class="tick" href="#work"><span>Work</span></a>
-      <a class="tick" href="#about"><span>About</span></a>
-      <a class="tick" href="#services"><span>Services</span></a>
+      <a class="tick" href="#work"><span>Portofoliu</span></a>
+      <a class="tick" href="#about"><span>Despre</span></a>
+      <a class="tick" href="#services"><span>Servicii</span></a>
       <a class="tick" href="#contact"><span>Contact</span></a>
       <div class="playhead" id="playhead" aria-hidden="true"><b id="bubble"></b></div>
     </div>
   </nav>
   <div class="bar-time" id="pageTime" aria-hidden="true">00:00:00:00</div>
   <button class="sound" type="button" data-sound hidden></button>
+  <a class="btn bar-cta" href="#contact">Vreau un clip</a>
 </header>
 
 <main id="main" tabindex="-1">
@@ -65,65 +97,53 @@
   HEADLINES (.block): each word has its own width so both edges of the block line up.
   --f line size, --l left edge correction, --w word width. If you change the words, the
   widths need setting again; without them the text still works, it just stops lining up.
+  Accents (Ă, Î, Ș, Ț) are safe on the first line only, because the lines sit very close.
 -->
 <section id="hero" class="suite" aria-labelledby="headline">
 
   <div class="fit suite-head">
     <h1 class="block" id="headline">
-      <span class="ln" style="--f:1.3699;--l:-.0258"><span style="--w:63%">Short-form</span></span>
-      <span class="ln" style="--f:1.06;--l:-.0613"><span style="--w:86.7%">edits</span> <span style="--w:114.7%">that</span></span>
-      <span class="ln" style="--f:.98;--l:-.0765"><span style="--w:123.7%">keep</span> <span style="--w:69.7%">people</span></span>
-      <span class="ln ln--plate" style="--f:.908;--l:-.0173"><span style="--w:119%">watching.</span></span>
+      <span class="ln" style="--f:0.9248;--l:-0.045"><span style="--w:100%">Clipuri</span> <span style="--w:72%">peste</span></span>
+      <span class="ln" style="--f:1.0917;--l:-0.0356"><span style="--w:75%">care</span> <span style="--w:125%">nu</span> <span style="--w:75%">dai</span></span>
+      <span class="ln ln--plate" style="--f:1.2907;--l:-0.0444"><span style="--w:110%">scroll.</span></span>
     </h1>
   </div>
 
-  <p class="suite-pitch">I’m Vicentiu Muraru. I turn raw footage into Reels, TikToks, Shorts and YouTube videos with a clear hook, clean sound and no dead time.</p>
+  <p class="suite-pitch">Salut, sunt Vicentiu. Îmi trimiți ce ai filmat, iar eu transform asta în clipuri gata de postat pe Reels, TikTok sau YouTube pe care oamenii chiar le văd până la capăt.</p>
 
-  <!--
-    REACH TOTAL: 1,351,788 views, shown as 1.3M+. Figures supplied by the site owner, December 2026.
-      Foodie, Instagram Reels (16 reels)                             329,300
-      Foodie, TikTok (12 videos)                                      36,241
-      Urban Paws, Instagram Reels (48 reels)                         218,790
-      Urban Paws, TikTok (71 videos, pinned 316.7K video excluded)   212,357
-      Other client deliverables (184,200 + 131,200 + 22,000)         337,400
-      First four featured videos (211.2K, 58.1K, 43.1K, 24K)         336,400
-      Less the featured TikTok already counted in the channel total -118,700
-    The two Foodie reels featured since are already inside the Foodie rows.
-    The same edit on two platforms counts once per platform.
-    Cards in the Work section show each video's own count only.
-  -->
-  <p class="suite-proof"><strong>1.3M+</strong> <span>views across edited client content</span></p>
+  <p class="suite-proof"><strong>1,2M+</strong> <span>vizualizări la clipurile montate pentru clienți</span></p>
 
   <div class="suite-cta">
-    <a class="btn" href="#contact">Start a project</a>
-    <a class="link" href="#work">See the work</a>
+    <a class="btn" href="#contact">Vreau un clip</a>
+    <a class="link" href="#work">Vezi portofoliul</a>
+    <a class="link" href="#longform">Ai canal de YouTube?</a>
   </div>
 
   <!-- script.js turns this into a player that runs all four reels back to back. -->
   <div class="monitor" id="monitor">
-    <img class="monitor-still" id="monitorStill" src="assets/img/urban-paws-haircut.jpg" srcset="assets/img/hero-450.webp 450w, assets/img/urban-paws-haircut.jpg 720w" sizes="(max-width: 599px) 38vw, (max-width: 899px) 28vw, 26vw" width="720" height="1280" fetchpriority="high" alt="Still from The haircut gone wrong: a dog groomer carries a puppy past its owner">
-    <a class="monitor-play" id="monitorPlay" href="#reel-haircut" aria-label="Play the showreel"><span class="glyph" aria-hidden="true"></span></a>
+    <img class="monitor-still" id="monitorStill" src="assets/img/urban-paws-haircut.webp" srcset="assets/img/hero-450.webp 450w, assets/img/urban-paws-haircut.webp 720w" sizes="(max-width: 599px) 38vw, (max-width: 899px) 28vw, 26vw" width="720" height="1280" fetchpriority="high" alt="Cadru din „Tunsoarea ratată”: groomerul ține în brațe un cățel, lângă stăpânul lui">
+    <a class="monitor-play" id="monitorPlay" href="#reel-haircut" aria-label="Pornește showreelul"><span class="glyph" aria-hidden="true"></span></a>
   </div>
 
   <div class="bench" id="bench">
     <div class="bench-bar">
-      <div class="keys" id="keys" role="group" aria-label="Showreel controls" hidden>
-        <button class="key" type="button" data-key="j" aria-label="Back two seconds (J)"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 1v10L1 6zM15 1v10L8 6z"/></svg><span aria-hidden="true">J</span></button>
+      <div class="keys" id="keys" role="group" aria-label="Comenzi showreel" hidden>
+        <button class="key" type="button" data-key="j" aria-label="Înapoi două secunde (J)"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 1v10L1 6zM15 1v10L8 6z"/></svg><span aria-hidden="true">J</span></button>
         <button class="key" type="button" data-key="k" aria-label="Stop (K)"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M3 1h10v10H3z"/></svg><span aria-hidden="true">K</span></button>
-        <button class="key" type="button" data-key="l" aria-label="Play, press again to go faster (L)"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M3 1v10l10-5z"/></svg><span aria-hidden="true">L</span></button>
+        <button class="key" type="button" data-key="l" aria-label="Pornește, apasă din nou pentru viteză mai mare (L)"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M3 1v10l10-5z"/></svg><span aria-hidden="true">L</span></button>
       </div>
-      <p class="bench-now"><span id="reelName">The haircut gone wrong</span> <span class="tc" id="reelTime">00:00:00:00</span></p>
-      <p class="aside bench-keys"><i>+</i> J, K and L work. Of course they do.</p>
-      <p class="bench-hint">Drag to scrub</p>
+      <p class="bench-now"><span id="reelName">Tunsoarea ratată</span> <span class="tc" id="reelTime">00:00:00:00</span></p>
+      <p class="aside bench-keys"><i>+</i> J, K și L merg ca în Premiere.</p>
+      <p class="bench-hint">Trage ca să derulezi</p>
       <button class="sound" type="button" data-sound hidden></button>
     </div>
     <!-- Widths follow real durations. script.js draws the real cuts and audio into each clip. -->
-    <nav class="timeline" id="timeline" aria-label="Featured reels">
-      <a class="clip" href="#reel-haircut" style="flex-grow:29.72"><span>The haircut gone wrong</span></a>
-      <a class="clip" href="#reel-tip" style="flex-grow:37.6"><span>The big tip</span></a>
-      <a class="clip" href="#reel-oneplusone" style="flex-grow:40.28"><span>One plus one free</span></a>
-      <a class="clip" href="#reel-launch" style="flex-grow:34.84"><span>Launch announcement</span></a>
-    </nav>
+    <div class="timeline" id="timeline" role="navigation" aria-label="Clipurile din showreel">
+      <a class="clip" href="#reel-haircut" style="flex-grow:29.72"><span>Tunsoarea ratată</span></a>
+      <a class="clip" href="#reel-tip" style="flex-grow:37.6"><span>Bacșișul uriaș</span></a>
+      <a class="clip" href="#reel-oneplusone" style="flex-grow:40.28"><span>1+1 gratis</span></a>
+      <a class="clip" href="#reel-launch" style="flex-grow:34.84"><span>Lansarea aplicației</span></a>
+    </div>
   </div>
 </section>
 
@@ -131,18 +151,20 @@
 <section id="work" class="work" aria-labelledby="work-title">
   <!--
     ADD A REEL: copy one <article class="reel"> and change the video, poster, text and link.
-      Video   1080x1920 MP4 under 25 MB in assets/video/
-      Poster  720x1280 JPG in assets/img/
+      Video   720x1280 MP4, 25 fps, about 1.2 Mbps with faststart (4 to 6 MB), in assets/video/
+      Poster  720x1280 WebP in assets/img/, set as data-poster so it loads only when needed
       data-length  duration in seconds
       data-cuts    edit points in seconds, drawn as gaps in the seek bar (optional)
       data-strip   24 frames in a 6x4 sheet, shown while scrubbing (optional)
     Then add a matching link to the hero timeline above.
+    "416K" in the headline is the sum of the cards: 211.2K + 80K + 67K + 58.1K = 416.3K.
+    Change it when a card changes.
   -->
   <div class="stage" id="stage">
     <div class="fit stage-head">
       <h2 class="block" id="work-title">
-        <span class="ln" style="--f:1.14;--l:-.0526"><span style="--w:75.5%">Four</span> <span style="--w:105.5%">made</span></span>
-        <span class="ln" style="--f:1.42;--l:-.0176"><span style="--w:79.5%">the</span> <span style="--w:109.5%">cut.</span></span>
+        <span class="ln" style="--f:0.8016;--l:-0.0232"><span style="--w:125%">416K</span> <span style="--w:66%">vizualizări</span></span>
+        <span class="ln" style="--f:0.7077;--l:-0.0532"><span style="--w:75%">din</span> <span style="--w:120%">patru</span> <span style="--w:68%">clipuri.</span></span>
       </h2>
     </div>
 
@@ -152,89 +174,89 @@
 
       <article class="reel" id="reel-haircut" data-length="29.72" data-cuts="6.94 8.86 14.64 18.34 20.48 25.9 27.7" data-strip="assets/img/strip-haircut.webp">
         <div class="player">
-          <video src="assets/video/urban-paws-haircut.mp4" poster="assets/img/urban-paws-haircut.jpg" width="1080" height="1920" preload="none" playsinline loop controls aria-label="The haircut gone wrong"></video>
+          <video src="assets/video/urban-paws-haircut.mp4" data-poster="assets/img/urban-paws-haircut.webp" width="720" height="1280" preload="none" playsinline loop controls aria-label="Tunsoarea ratată"></video>
         </div>
         <div class="reel-body">
-          <p class="client">Urban Paws, dog groomer</p>
-          <h3>The haircut gone wrong</h3>
-          <p class="gist">The cut is too short, so the groomer tries to put the hair back.</p>
-          <p class="views"><strong>211.2K</strong> views <span>111.2K TikTok, 100K Instagram</span></p>
+          <p class="client">Urban Paws, salon de grooming</p>
+          <h3>Tunsoarea ratată</h3>
+          <p class="gist">L-a tuns prea scurt. Așa că acum încearcă să-i pună părul la loc.</p>
+          <p class="views"><strong>211,2K</strong> vizualizări <span>111,2K TikTok, 100K Instagram</span> <em>Cel mai văzut clip al meu de până acum.</em></p>
           <div class="reel-actions">
-            <button class="more-btn" type="button" data-breakdown aria-haspopup="dialog" aria-controls="inspector" aria-expanded="false" hidden>How it was cut</button>
-            <a class="link" href="https://www.tiktok.com/@/video/7700972060239187203" target="_blank" rel="noopener" aria-label="View on TikTok: The haircut gone wrong (opens in a new tab)">View on TikTok</a>
+            <button class="more-btn" type="button" data-breakdown aria-haspopup="dialog" aria-controls="inspector" aria-expanded="false" hidden>Cum l-am montat</button>
+            <a class="link" href="https://www.tiktok.com/@/video/7700972060239187203" target="_blank" rel="noopener" aria-label="Vezi pe TikTok: Tunsoarea ratată (se deschide într-o filă nouă)">Vezi pe TikTok</a>
           </div>
         </div>
         <template>
-          <div><dt>Format and goal</dt><dd>Vertical comedy sketch, 30 seconds. It sells the groomer’s personality and keeps the logo for the last two seconds.</dd></div>
-          <div><dt>Pacing</dt><dd>The argument outside is one continuous take. Three quick digital reframes make it play like a multi-camera scene. Indoors, every cut jumps to the next stage of the repair.</dd></div>
-          <div><dt>Sound design</dt><dd>The first five seconds are only voices. Music comes in as the argument ends, and each flash transition lands with its own hit.</dd></div>
-          <div><dt>Color and motion</dt><dd>White word-by-word captions in the center of the frame. Red light leaks cover the jumps in time.</dd></div>
+          <div><dt>Format și scop</dt><dd>O glumă de 30 de secunde. Râzi, îți rămâne salonul în cap, iar logo-ul apare abia la final.</dd></div>
+          <div><dt>Ritm</dt><dd>Cearta de afară e filmată dintr-o bucată. Am dat zoom rapid de trei ori și pare trasă cu mai multe camere. În salon, la fiecare tăietură „reparația” e deja la pasul următor.</dd></div>
+          <div><dt>Sound design</dt><dd>La început auzi doar vocile, ca să prinzi cearta. Muzica vine după, iar fiecare flash are sunetul lui.</dd></div>
+          <div><dt>Culoare și grafică</dt><dd>Subtitrări albe, cuvânt cu cuvânt, fix în mijloc, unde te uiți oricum. Când sărim în timp, trece o lumină roșie peste cadru.</dd></div>
         </template>
       </article>
 
       <article class="reel" id="reel-tip" data-length="37.6" data-cuts="1.72 5.12 10.92 20.22 24.08 31.76" data-strip="assets/img/strip-tip.webp">
         <div class="player">
-          <video src="assets/video/foodie-big-tip.mp4" poster="assets/img/foodie-big-tip.jpg" width="1080" height="1920" preload="none" playsinline loop controls aria-label="The big tip"></video>
+          <video src="assets/video/foodie-big-tip.mp4" data-poster="assets/img/foodie-big-tip.webp" width="720" height="1280" preload="none" playsinline loop controls aria-label="Bacșișul uriaș"></video>
         </div>
         <div class="reel-body">
-          <p class="client">Foodie, shawarma restaurant</p>
-          <h3>The big tip</h3>
-          <p class="gist">A loyal customer leaves a huge tip, then gets charged for garlic sauce.</p>
-          <p class="views"><strong>80K</strong> views <span>TikTok and Instagram combined</span></p>
+          <p class="client">Foodie, shaormerie</p>
+          <h3>Bacșișul uriaș</h3>
+          <p class="gist">Client fidel, bacșiș uriaș. Și tot îi iau bani pe sosul de usturoi.</p>
+          <p class="views"><strong>80K</strong> vizualizări <span>TikTok și Instagram, împreună</span> <em>Contul de Instagram are doar 1,7K urmăritori.</em></p>
           <div class="reel-actions">
-            <button class="more-btn" type="button" data-breakdown aria-haspopup="dialog" aria-controls="inspector" aria-expanded="false" hidden>How it was cut</button>
-            <a class="link" href="https://www.instagram.com/p/Dfz9XrvmZem/" target="_blank" rel="noopener" aria-label="View on Instagram: The big tip (opens in a new tab)">View on Instagram</a>
+            <button class="more-btn" type="button" data-breakdown aria-haspopup="dialog" aria-controls="inspector" aria-expanded="false" hidden>Cum l-am montat</button>
+            <a class="link" href="https://www.instagram.com/p/Dfz9XrvmZem/" target="_blank" rel="noopener" aria-label="Vezi pe Instagram: Bacșișul uriaș (se deschide într-o filă nouă)">Vezi pe Instagram</a>
           </div>
         </div>
         <template>
-          <div><dt>Format and goal</dt><dd>Vertical dialogue sketch, 38 seconds. The whole joke happens at the counter, so the restaurant advertises itself while it plays.</dd></div>
-          <div><dt>Pacing</dt><dd>Six cuts, each one on a change of speaker. It opens and closes on the same question, “Cash or card?”, so the last cut lands the joke.</dd></div>
-          <div><dt>Sound design</dt><dd>Dialogue carries all of it, so the voices stay in front from the first line to the last.</dd></div>
-          <div><dt>Color and motion</dt><dd>Yellow italic captions picked up from the Foodie logo. Straight cuts with no effects, so nothing gets between the two faces.</dd></div>
+          <div><dt>Format și scop</dt><dd>Un dialog de 38 de secunde, tot la tejghea. Tu te uiți la glumă, dar vezi și localul tot timpul.</dd></div>
+          <div><dt>Ritm</dt><dd>Doar șase tăieturi, când se schimbă cine vorbește. Începe cu „Cash sau card?” și se termină tot cu „Cash sau card?”. Acolo e poanta.</dd></div>
+          <div><dt>Sound design</dt><dd>Dacă nu auzi replicile, nu mai e nicio glumă. Așa că vocile sunt în față de la cap la coadă.</dd></div>
+          <div><dt>Culoare și grafică</dt><dd>Subtitrările sunt galbene, ca logo-ul Foodie. Efecte n-am pus, că te-ar fi scos din discuția lor.</dd></div>
         </template>
       </article>
 
       <article class="reel" id="reel-oneplusone" data-length="40.28" data-cuts="1.82 3.82 8.54 15.9 18.92 22 26.08 28.9 38.4" data-strip="assets/img/strip-oneplusone.webp">
         <div class="player">
-          <video src="assets/video/foodie-one-plus-one.mp4" poster="assets/img/foodie-one-plus-one.jpg" width="1080" height="1920" preload="none" playsinline loop controls aria-label="One plus one free"></video>
+          <video src="assets/video/foodie-one-plus-one.mp4" data-poster="assets/img/foodie-one-plus-one.webp" width="720" height="1280" preload="none" playsinline loop controls aria-label="1+1 gratis"></video>
         </div>
         <div class="reel-body">
-          <p class="client">Foodie, shawarma restaurant</p>
-          <h3>One plus one free</h3>
-          <p class="gist">The waiter eats the free wrap, then bills the customer for the other one.</p>
-          <p class="views"><strong>67K</strong> views <span>TikTok and Instagram combined</span></p>
+          <p class="client">Foodie, shaormerie</p>
+          <h3>1+1 gratis</h3>
+          <p class="gist">Shaorma gratis o mănâncă ospătarul. Pe cealaltă o plătește clientul.</p>
+          <p class="views"><strong>67K</strong> vizualizări <span>TikTok și Instagram, împreună</span> <em>Tot Foodie, tot 1,7K urmăritori pe Instagram.</em></p>
           <div class="reel-actions">
-            <button class="more-btn" type="button" data-breakdown aria-haspopup="dialog" aria-controls="inspector" aria-expanded="false" hidden>How it was cut</button>
-            <a class="link" href="https://www.instagram.com/reel/DhI7KlQT4ow/" target="_blank" rel="noopener" aria-label="View on Instagram: One plus one free (opens in a new tab)">View on Instagram</a>
+            <button class="more-btn" type="button" data-breakdown aria-haspopup="dialog" aria-controls="inspector" aria-expanded="false" hidden>Cum l-am montat</button>
+            <a class="link" href="https://www.instagram.com/reel/DhI7KlQT4ow/" target="_blank" rel="noopener" aria-label="Vezi pe Instagram: 1+1 gratis (se deschide într-o filă nouă)">Vezi pe Instagram</a>
           </div>
         </div>
         <template>
-          <div><dt>Format and goal</dt><dd>Vertical promo sketch for a one-plus-one offer, 40 seconds. The offer is the punchline, so it’s hard to forget.</dd></div>
-          <div><dt>Pacing</dt><dd>Sixteen seconds of dialogue set up the offer. Then four close-ups let the food do the selling, and a dissolve brings the bill.</dd></div>
-          <div><dt>Sound design</dt><dd>Nobody speaks for 13 seconds. Music takes over while they eat, then makes room for the punchline.</dd></div>
-          <div><dt>Color and motion</dt><dd>The same yellow captions as the other Foodie reel, and a clean logo card at the end.</dd></div>
+          <div><dt>Format și scop</dt><dd>Promo de 40 de secunde pentru oferta 1+1. Poanta e chiar oferta, așa că o ții minte.</dd></div>
+          <div><dt>Ritm</dt><dd>Întâi vorbesc vreo 16 secunde, cât să înțelegi oferta. Apoi patru cadre de aproape cu mâncarea, să ți se facă poftă. Și la urmă vine nota.</dd></div>
+          <div><dt>Sound design</dt><dd>Cât mănâncă, 13 secunde, nu zice nimeni nimic. Merge doar muzica, apoi se dă la o parte pentru poantă.</dd></div>
+          <div><dt>Culoare și grafică</dt><dd>Aceleași subtitrări galbene ca în celălalt clip Foodie, ca să-ți dai seama că sunt tot ei. La final, doar logo-ul.</dd></div>
         </template>
       </article>
 
       <article class="reel" id="reel-launch" data-length="34.84" data-cuts="4.74 8.14 13.94 20.64 24.88 32" data-strip="assets/img/strip-launch.webp">
         <div class="player">
-          <video src="assets/video/savebite-launch.mp4" poster="assets/img/savebite-launch.jpg" width="1080" height="1920" preload="none" playsinline loop controls aria-label="Launch announcement"></video>
+          <video src="assets/video/savebite-launch.mp4" data-poster="assets/img/savebite-launch.webp" width="720" height="1280" preload="none" playsinline loop controls aria-label="Lansarea aplicației"></video>
         </div>
         <div class="reel-body">
-          <p class="client">SaveBite, food app</p>
-          <h3>Launch announcement</h3>
-          <p class="gist">One presenter, six setups, and a new app that sells surplus food for less.</p>
-          <p class="views"><strong>58.1K</strong> views <span>35.4K TikTok, 22.7K Instagram</span></p>
+          <p class="client">SaveBite, aplicație de mâncare</p>
+          <h3>Lansarea aplicației</h3>
+          <p class="gist">O aplicație nouă care vinde mai ieftin mâncarea rămasă, explicată simplu, în 35 de secunde.</p>
+          <p class="views"><strong>58,1K</strong> vizualizări <span>35,4K TikTok, 22,7K Instagram</span></p>
           <div class="reel-actions">
-            <button class="more-btn" type="button" data-breakdown aria-haspopup="dialog" aria-controls="inspector" aria-expanded="false" hidden>How it was cut</button>
-            <a class="link" href="https://www.tiktok.com/@/video/7684352055280176406" target="_blank" rel="noopener" aria-label="View on TikTok: Launch announcement (opens in a new tab)">View on TikTok</a>
+            <button class="more-btn" type="button" data-breakdown aria-haspopup="dialog" aria-controls="inspector" aria-expanded="false" hidden>Cum l-am montat</button>
+            <a class="link" href="https://www.tiktok.com/@/video/7684352055280176406" target="_blank" rel="noopener" aria-label="Vezi pe TikTok: Lansarea aplicației (se deschide într-o filă nouă)">Vezi pe TikTok</a>
           </div>
         </div>
         <template>
-          <div><dt>Format and goal</dt><dd>Presenter-led launch teaser, 35 seconds. One person explains what the app does and why it matters.</dd></div>
-          <div><dt>Pacing</dt><dd>Six setups, and each change starts a new point. Quick zooms keep the longer takes moving.</dd></div>
-          <div><dt>Sound design</dt><dd>The voice leads from the first word. Music stays underneath and closes the reel on the logo.</dd></div>
-          <div><dt>Color and motion</dt><dd>Word-by-word captions in the app’s own green, pop-up graphics, and red light leaks between setups.</dd></div>
+          <div><dt>Format și scop</dt><dd>35 de secunde în care cineva îți spune, direct la cameră, ce face aplicația și la ce te ajută.</dd></div>
+          <div><dt>Ritm</dt><dd>Idee nouă, cadru nou: șase, plus logo-ul de la final. La cele mai lungi am dat câte un zoom, să nu stea pe loc.</dd></div>
+          <div><dt>Sound design</dt><dd>Se vorbește din prima secundă. Muzica e pe fundal și o auzi mai bine abia la logo.</dd></div>
+          <div><dt>Culoare și grafică</dt><dd>Subtitrări cuvânt cu cuvânt, în verdele aplicației. Mai apare câte o grafică, iar între cadre trece o lumină roșie.</dd></div>
         </template>
       </article>
 
@@ -242,23 +264,34 @@
 
   </div>
 
+  <div class="ask">
+    <p>Vrei și tu unul pentru afacerea ta?</p>
+    <a class="btn" href="#contact" data-brief="short">Vreau un clip</a>
+  </div>
+
   <!-- Letters pop in each time this scrolls into view; the dots bounce, and again on hover. -->
-  <p class="more" id="more" role="img" aria-label="Plus many more"><span class="w"><span class="l" style="--i:0"><span>+</span></span></span> <span class="w"><span class="l" style="--i:1"><span>m</span></span><span class="l" style="--i:2"><span>a</span></span><span class="l" style="--i:3"><span>n</span></span><span class="l" style="--i:4"><span>y</span></span></span> <span class="w"><span class="l" style="--i:5"><span>m</span></span><span class="l" style="--i:6"><span>o</span></span><span class="l" style="--i:7"><span>r</span></span><span class="l" style="--i:8"><span>e</span></span></span><span class="w dots"><span class="dot" style="--i:0"></span><span class="dot" style="--i:1"></span><span class="dot" style="--i:2"></span></span></p>
+  <p class="more" id="more" role="img" aria-label="Plus multe altele"><span class="w"><span class="l" style="--i:0"><span>+</span></span></span> <span class="w"><span class="l" style="--i:1"><span>m</span></span><span class="l" style="--i:2"><span>u</span></span><span class="l" style="--i:3"><span>l</span></span><span class="l" style="--i:4"><span>t</span></span><span class="l" style="--i:5"><span>e</span></span></span> <span class="w"><span class="l" style="--i:6"><span>a</span></span><span class="l" style="--i:7"><span>l</span></span><span class="l" style="--i:8"><span>t</span></span><span class="l" style="--i:9"><span>e</span></span><span class="l" style="--i:10"><span>l</span></span><span class="l" style="--i:11"><span>e</span></span></span><span class="w dots"><span class="dot" style="--i:0"></span><span class="dot" style="--i:1"></span><span class="dot" style="--i:2"></span></span></p>
 
   <article class="feature" id="longform">
     <!-- The YouTube player loads on click. Without JavaScript this is a normal link. -->
     <div class="player player--wide">
-      <a class="yt" data-youtube="ptek_aQ8ZXA" data-title="How Malfoid Accidentally FIXES Harry Potter" href="https://www.youtube.com/watch?v=ptek_aQ8ZXA" target="_blank" rel="noopener" aria-label="Play the Harry Potter lore documentary">
-        <img src="https://i.ytimg.com/vi/ptek_aQ8ZXA/maxresdefault.jpg" width="1280" height="720" loading="lazy" alt="">
+      <a class="yt" data-youtube="ptek_aQ8ZXA" data-title="How Malfoid Accidentally FIXES Harry Potter" href="https://www.youtube.com/watch?v=ptek_aQ8ZXA" target="_blank" rel="noopener" aria-label="Pornește documentarul Harry Potter">
+        <img src="assets/img/youtube-harry-potter.webp" srcset="assets/img/youtube-harry-potter-800.webp 800w, assets/img/youtube-harry-potter.webp 1280w" sizes="(max-width: 899px) 100vw, 66vw" width="1280" height="720" loading="lazy" alt="">
         <span class="glyph" aria-hidden="true"></span>
       </a>
     </div>
     <div class="feature-body">
-      <p class="client">Long-form, YouTube channel Salazor</p>
-      <h3>Harry Potter lore documentary</h3>
-      <p class="gist">Ten minutes instead of thirty seconds. Long-form needs a different rhythm: structure first, then enough visual change to carry the argument.</p>
-      <p class="meta"><span>16:9</span> <span>10:16</span></p>
-      <a class="link" href="https://www.youtube.com/watch?v=ptek_aQ8ZXA" target="_blank" rel="noopener" aria-label="View on YouTube: Harry Potter lore documentary (opens in a new tab)">View on YouTube</a>
+      <p class="client">YouTube long-form, canalul Salazor</p>
+      <h3>Documentar din lumea Harry Potter</h3>
+      <!-- Checked on YouTube on 22 December 2026: 18,657 views, 332 subscribers. 18,657 / 332 = 56. -->
+      <p class="duo"><span><strong>18,6K+</strong> vizualizări</span> <span><strong>332</strong> de abonați</span></p>
+      <p class="punch">De 56 de ori mai multe vizualizări decât are canalul abonați.</p>
+      <p class="gist">Aici am avut zece minute, nu treizeci de secunde. Întâi am pus povestea în ordine, apoi am schimbat imaginea destul de des cât să nu te plictisești.</p>
+      <p class="meta"><span>Orizontal, 16:9</span> <span>10 min 16 s</span></p>
+      <div class="feature-actions">
+        <a class="btn" href="#contact" data-brief="youtube">Vreau montaj pentru YouTube</a>
+        <a class="link" href="https://www.youtube.com/watch?v=ptek_aQ8ZXA" target="_blank" rel="noopener" aria-label="Vezi pe YouTube: Documentar din lumea Harry Potter (se deschide într-o filă nouă)">Vezi pe YouTube</a>
+      </div>
     </div>
   </article>
 </section>
@@ -267,17 +300,18 @@
 <section id="about" class="about" aria-labelledby="about-title">
   <div class="fit about-head" id="opening">
     <h2 class="block" id="about-title">
-      <span class="ln" style="--f:.78;--l:-.0128"><span style="--w:70%">The</span> <span style="--w:74%">first</span> <span style="--w:114%">three</span></span>
-      <span class="ln" style="--f:.72;--l:-.0417"><span style="--w:115.2%">seconds</span> <span style="--w:71.2%">decide</span></span>
-      <span class="ln" style="--f:1.3;--l:-.0154"><span style="--w:71.3%">the</span> <span style="--w:107.3%">rest.</span></span>
+      <span class="ln" style="--f:0.997;--l:-0.0507"><span style="--w:72%">Primele</span> <span style="--w:118%">trei</span></span>
+      <span class="ln" style="--f:0.7769;--l:-0.0446"><span style="--w:112%">secunde</span> <span style="--w:72%">decid</span></span>
+      <span class="ln" style="--f:1.2507;--l:-0.0771"><span style="--w:118%">restul.</span></span>
     </h2>
     <div class="ruler" aria-hidden="true"><span>0s</span><span>1s</span><span>2s</span><span>3s</span><i id="openingHead"></i></div>
   </div>
   <div class="about-body">
-    <p class="lead">I’m a video editor and student working with creators and brands worldwide. Most of my work is short-form for businesses, so I start every edit with the opening: what the viewer sees, hears and understands before they can swipe.</p>
+    <p class="lead">Montez clipuri scurte pentru afaceri și clipuri lungi pentru YouTube. Și știi cum e: dacă nu te prinde din prima, dai mai departe. De asta mă ocup întâi de început.</p>
     <div>
-      <p>After that, each cut has to earn its place. I also edit documentary, true crime, gaming and vlog formats in Adobe Premiere Pro.</p>
-      <p>You deal with me directly. I reply quickly and track hours, revisions and files for each project, so you always know where your edit stands.</p>
+      <p>Apoi e simplu: dacă un cadru nu ajută cu nimic, îl scot. Pe YouTube pot monta și true crime, gaming sau vloguri, nu doar documentare. Lucrez în Premiere Pro.</p>
+      <p>Vorbești direct cu mine și îți răspund repede. Mă întrebi oricând cum stăm și îți zic exact ce e gata și ce mai e de făcut.</p>
+      <p><a class="link" href="#contact">Zi-mi ce ai în minte</a></p>
     </div>
   </div>
 </section>
@@ -287,67 +321,110 @@
   <div class="services-grid">
     <div class="fit services-head">
       <h2 class="block" id="services-title">
-        <span class="ln" style="--f:1.02;--l:-.0196"><span style="--w:125%">What</span> <span style="--w:98.5%">I</span> <span style="--w:80.5%">can</span></span>
-        <span class="ln" style="--f:1.02;--l:-.049"><span style="--w:69%">edit</span> <span style="--w:69%">for</span> <span style="--w:121%">you</span></span>
+        <span class="ln" style="--f:1.3864;--l:-0.0482"><span style="--w:120%">Cu</span> <span style="--w:80%">ce</span> <span style="--w:100%">te</span></span>
+        <span class="ln" style="--f:1.1289;--l:-0.0507"><span style="--w:72%">pot</span> <span style="--w:115%">ajuta</span></span>
       </h2>
-      <p class="aside"><i>+</i> not on the list? Ask anyway.</p>
+      <p class="aside"><i>+</i> nu e pe listă? Întreabă-mă oricum.</p>
     </div>
 
-    <!-- Every row is open until script.js turns the list into an accordion. -->
+    <!-- Without JavaScript every row is open. script.js turns the list into an accordion that starts with the row
+         marked is-open: marking it here keeps the page from growing after it has loaded. -->
     <div class="rows" id="rows">
-      <div class="row">
-        <h3>Short-form editing</h3>
+      <div class="row is-open">
+        <h3>Reels, TikTok și Shorts</h3>
         <div class="row-panel"><div>
-          <p>Reels, TikToks and Shorts cut from your raw footage, with a strong opening, tight pacing and readable captions.</p>
-          <p class="seen">See it in <a href="#reel-haircut">The haircut gone wrong</a> <a href="#reel-tip">The big tip</a></p>
+          <p>Tu îmi dai filmările, eu îți dau clipul gata de postat. Te prinde de la început, nu te plictisește și are subtitrări care se citesc ușor. De obicei lucrez pe pachete, ca să ai ce posta toată luna.</p>
+          <p class="seen">Vezi în: <a href="#reel-haircut">Tunsoarea ratată</a> <a href="#reel-tip">Bacșișul uriaș</a></p>
         </div></div>
       </div>
       <div class="row">
-        <h3>Long-form YouTube</h3>
+        <h3>YouTube long-form</h3>
         <div class="row-panel"><div>
-          <p>Documentaries, video essays and brand videos, structured so viewers can follow the story and want to stay with it.</p>
-          <p class="seen">See it in <a href="#longform">Harry Potter lore documentary</a></p>
+          <p>Documentare, eseuri video, clipuri de brand. Le montez așa încât să nu pierzi firul și să vrei să vezi ce urmează.</p>
+          <p class="seen">Vezi în: <a href="#longform">Documentar din lumea Harry Potter</a></p>
         </div></div>
       </div>
       <div class="row">
         <h3>Sound design</h3>
         <div class="row-panel"><div>
-          <p>Clear dialogue, effects layered to the rhythm of the cut, and loudness set for social.</p>
-          <p class="seen">Hear it in <a href="#reel-haircut">The haircut gone wrong</a> <a href="#reel-oneplusone">One plus one free</a></p>
+          <p>Vocea se înțelege, efectele cad unde trebuie, iar volumul e reglat pentru social media.</p>
+          <p class="seen">Ascultă în: <a href="#reel-haircut">Tunsoarea ratată</a> <a href="#reel-oneplusone">1+1 gratis</a></p>
         </div></div>
       </div>
       <div class="row">
-        <h3>Social media ads</h3>
+        <h3>Reclame social media</h3>
         <div class="row-panel"><div>
-          <p>Paid and promo edits for Meta, TikTok and YouTube, with one clear offer and a direct call to action.</p>
-          <p class="seen">See it in <a href="#reel-oneplusone">One plus one free</a> <a href="#reel-launch">Launch announcement</a></p>
+          <p>Pentru Meta, TikTok și YouTube. Un clip, o ofertă, iar la final omul știe exact ce are de făcut.</p>
+          <p class="seen">Vezi în: <a href="#reel-oneplusone">1+1 gratis</a> <a href="#reel-launch">Lansarea aplicației</a></p>
         </div></div>
       </div>
       <div class="row">
         <h3>Color grading</h3>
         <div class="row-panel"><div>
-          <p>Consistent, natural color from clip to clip, matched to your brand.</p>
+          <p>Fac culorile să arate natural și la fel de la un cadru la altul, în stilul brandului tău.</p>
         </div></div>
       </div>
     </div>
   </div>
 
   <div class="process">
-    <h3 id="process">How a project runs</h3>
+    <h3 id="process">Cum lucrăm, în 3 pași</h3>
     <ol aria-labelledby="process">
       <li>
-        <h4>Share footage and brief</h4>
-        <p>Send your clips, the goal, and any references you like.</p>
+        <h4>Trimiți filmările și ideea</h4>
+        <p>Îmi trimiți ce ai filmat și îmi zici ce vrei să iasă. Dacă ai văzut un clip care îți place, dă-mi și linkul.</p>
       </li>
       <li>
-        <h4>Edit and targeted revisions</h4>
-        <p>You review a cut and send notes. I revise the points you raise.</p>
+        <h4>Montez, iar tu îmi spui ce schimbăm</h4>
+        <p>Îți arăt o variantă, îmi zici ce nu-ți place și schimb exact acolo. Două runde de modificări sunt incluse.</p>
       </li>
       <li>
-        <h4>Final delivery</h4>
-        <p>You get finished files, exported for the platforms you publish on.</p>
+        <h4>Primești clipul final</h4>
+        <p>Îl primești gata de postat, în formatul potrivit pentru fiecare platformă.</p>
       </li>
     </ol>
+  </div>
+  <div class="ask">
+    <p>Ai filmat deja? <span class="nobr">Scrie-mi</span> și ne apucăm.</p>
+    <a class="btn" href="#contact">Vreau un clip</a>
+  </div>
+</section>
+
+<!-- ================= FAQ =================
+  Plain <details>: works without JavaScript. To add a question, copy one <details>.
+  Prices, delivery times and the number of revisions are written only here and in "Cum lucrăm", step 2. -->
+<section id="faq" class="faq" aria-labelledby="faq-title">
+  <div class="fit faq-head">
+    <h2 class="block" id="faq-title">
+      <span class="ln" style="--f:1.2355;--l:-0.05"><span style="--w:90%">Întrebări</span></span>
+      <span class="ln" style="--f:0.9159;--l:-0.0762"><span style="--w:112%">frecvente</span></span>
+    </h2>
+  </div>
+  <div class="faq-list">
+    <details open>
+      <summary>Cât costă un clip?</summary>
+      <p>De obicei lucrez pe pachete. Un Reel pornește de la 50 de lei, iar cu cât iei mai multe odată, cu atât plătești mai puțin pe fiecare. Un clip lung de YouTube pornește de la 250 de lei. Prețul exact ți-l spun după ce vorbim și văd de ce ai nevoie, înainte să mă apuc.</p>
+    </details>
+    <details>
+      <summary>Merge și dacă am filmat cu telefonul?</summary>
+      <p>Da. Dacă e lumină bună și se aude clar, telefonul e destul. Ai dubii? Trimite-mi un clip de probă și îți zic sincer ce iese din el.</p>
+    </details>
+    <details>
+      <summary>Filmezi și tu?</summary>
+      <p>Nu, eu mă ocup de montaj. Dar dacă ai nevoie și de filmare, zi-mi și vorbesc cu o echipă care se ocupă de asta.</p>
+    </details>
+    <details>
+      <summary>Și dacă nu-mi place prima variantă?</summary>
+      <p>Îmi zici ce nu-ți place și schimb. De asta îți arăt montajul înainte să-ți dau fișierele finale. Ai două runde de modificări incluse, iar de la a treia încolo plătești fiecare rundă separat.</p>
+    </details>
+    <details>
+      <summary>În cât timp e gata?</summary>
+      <p>Un pachet de 12 Reels e gata în 5 zile lucrătoare, iar unul de 6, în 2-3. La un clip lung de YouTube durează de la o zi în sus. După ce vorbim, îți dau o dată exactă. Ai termen fix? Zi-mi din primul mesaj.</p>
+    </details>
+    <details>
+      <summary>Ce trebuie să-ți trimit?</summary>
+      <p>Ce ai filmat, ce vrei să iasă și unde postezi. Dacă ai un clip care îți place, trimite-l și pe ăla. Facem totul online, îmi ajunge un link.</p>
+    </details>
   </div>
 </section>
 
@@ -355,7 +432,7 @@
   TESTIMONIALS: publish only real quotes, with the client's permission. To add one, uncomment
   this block and repeat the <figure>. Styles are already in styles.css.
 
-<section class="quotes" aria-label="Client feedback">
+<section class="quotes" aria-label="Ce spun clienții">
   <figure>
     <blockquote><p>QUOTE</p></blockquote>
     <figcaption>NAME, ROLE, COMPANY</figcaption>
@@ -368,42 +445,54 @@
   <div class="contact-head">
     <div class="fit">
       <h2 class="block" id="contact-title">
-        <span class="ln" style="--f:.9;--l:-.0167"><span style="--w:78.3%">Tell</span> <span style="--w:125%">me</span> <span style="--w:86.3%">what</span></span>
-        <span class="ln" style="--f:.8;--l:-.0125"><span style="--w:67.2%">you’re</span> <span style="--w:111.2%">making.</span></span>
+        <span class="ln" style="--f:1.1901;--l:-0.0235"><span style="--w:120%">Tu</span> <span style="--w:75%">filmezi,</span></span>
+        <span class="ln" style="--f:0.933;--l:-0.054"><span style="--w:75%">eu</span> <span style="--w:118%">montez.</span></span>
       </h2>
     </div>
-    <p class="contact-sub">Email me the goal, the platform, roughly how much footage you have, and your deadline. I usually reply within a day.</p>
+    <p class="contact-sub">Alege ce îți trebuie și trimite-mi mesajul. De obicei răspund în cel mult o zi. Apoi îmi dai filmările și ne apucăm.</p>
+    <p class="contact-en" lang="en">Not a Romanian speaker? Write to me in English.</p>
   </div>
 
   <div class="contact-body">
-    <!-- Two taps start the email. Nothing is sent from the page; it only fills in the mailto link. -->
-    <form class="brief" id="brief" hidden>
+    <!-- The page sends nothing itself. It writes a message the visitor can take to Instagram, WhatsApp or email. See contact.js. -->
+    <form class="brief" id="brief" autocomplete="off" hidden>
       <fieldset>
-        <legend>What is it?</legend>
-        <label><input type="radio" name="what" value="a short-form edit" checked><span>Short-form</span></label>
-        <label><input type="radio" name="what" value="a YouTube video edited"><span>YouTube</span></label>
-        <label><input type="radio" name="what" value="a social media ad"><span>An ad</span></label>
-        <label><input type="radio" name="what" value="help, but I'm not sure what kind of edit"><span>Not sure yet</span></label>
+        <legend>De ce ai nevoie?</legend>
+        <label><input type="radio" name="what" id="what-pack" value="un pachet de Reels" checked><span>Pachet de Reels</span></label>
+        <label><input type="radio" name="what" id="what-short" value="un Reel / TikTok"><span>Un Reel / TikTok</span></label>
+        <label><input type="radio" name="what" id="what-youtube" value="montaj pentru un clip de YouTube"><span>YouTube</span></label>
+        <label><input type="radio" name="what" id="what-ad" value="o reclamă pentru social media"><span>Reclamă</span></label>
+        <label><input type="radio" name="what" id="what-unsure" value="ajutor cu un clip, dar nu știu încă ce fel de montaj"><span>Nu știu încă</span></label>
       </fieldset>
       <fieldset>
-        <legend>When do you need it?</legend>
-        <label><input type="radio" name="when" value="this week"><span>This week</span></label>
-        <label><input type="radio" name="when" value="this month" checked><span>This month</span></label>
-        <label><input type="radio" name="when" value="no rush"><span>No rush</span></label>
+        <legend>Până când?</legend>
+        <label><input type="radio" name="when" value="săptămâna asta"><span>Săptămâna asta</span></label>
+        <label><input type="radio" name="when" value="în câteva săptămâni" checked><span>În câteva săptămâni</span></label>
+        <label><input type="radio" name="when" value=""><span>Nu mă grăbesc</span></label>
       </fieldset>
-      <p class="draft" id="draft" aria-live="polite"></p>
+      <div class="draft">
+        <div class="draft-head"><label for="draft">Mesajul tău, gata scris</label><button type="button" id="copyDraft">Copiază mesajul</button></div>
+        <textarea id="draft" rows="7" autocomplete="off"></textarea>
+      </div>
     </form>
 
+    <!-- WhatsApp and email get the message in the link. Instagram accepts no ready text, so contact.js copies it first.
+         On phones this row stays at the bottom of the screen while Contact is open, with shorter labels. -->
     <div class="contact-actions">
-      <a class="btn btn--ink" id="writeEmail" href="mailto:vicentiumuraru@gmail.com?subject=Video%20project">Write the email</a>
-      <button class="btn btn--line" id="copyEmail" type="button" data-email="vicentiumuraru@gmail.com" hidden><span class="copy-idle">Copy address</span><span class="copy-done" aria-hidden="true"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1.500 6.500l4 4L14.500 1.500"/></svg>Copied. Talk soon.</span></button>
-      <span class="sr" id="copyStatus" role="status"></span>
+      <p class="contact-hint" id="sendHint" hidden>Trimite mesajul. Pe Instagram doar îl lipești.</p>
+      <a class="btn btn--ink" id="sendInstagram" href="https://ig.me/m/vic3nt1u" target="_blank" rel="noopener"><span class="on-wide">Scrie-mi pe Instagram</span><span class="on-phone">Instagram</span></a>
+      <a class="btn btn--line" id="sendWhatsapp" href="https://wa.me/40763152732" target="_blank" rel="noopener"><span class="on-wide">Scrie-mi pe WhatsApp</span><span class="on-phone">WhatsApp</span></a>
+      <a class="btn btn--line" id="writeEmail" href="mailto:vicentiumuraru@gmail.com?subject=Proiect%20video"><span class="on-wide">Trimite pe email</span><span class="on-phone">Email</span></a>
+      <p class="contact-status" id="copyStatus" role="status"></p>
     </div>
 
-    <p class="contact-direct"><a href="mailto:vicentiumuraru@gmail.com?subject=Video%20project">vicentiumuraru@gmail.com</a></p>
+    <div class="contact-direct">
+      <a id="address" href="mailto:vicentiumuraru@gmail.com?subject=Proiect%20video">vicentiumuraru@gmail.com</a>
+      <button class="copy" id="copyEmail" type="button" hidden>Copiază adresa</button>
+    </div>
     <ul class="contact-links">
-      <li><a class="link" href="https://www.instagram.com/vic3nt1u/" target="_blank" rel="noopener" aria-label="Instagram (opens in a new tab)">Instagram</a></li>
-      <li><a class="link" href="https://www.linkedin.com/in/vicentiu-muraru-a235ba1b4/" target="_blank" rel="noopener" aria-label="LinkedIn (opens in a new tab)">LinkedIn</a></li>
+      <li><a class="link" href="https://www.instagram.com/vic3nt1u/" target="_blank" rel="noopener" aria-label="Profil Instagram (se deschide într-o filă nouă)">Profil Instagram</a></li>
+      <li><a class="link" href="https://www.linkedin.com/in/vicentiu-muraru-a235ba1b4/" target="_blank" rel="noopener" aria-label="LinkedIn (se deschide într-o filă nouă)">LinkedIn</a></li>
       <!-- Add Fiverr and Behance here, in the same format, once their public profile URLs are confirmed. -->
     </ul>
   </div>
@@ -412,10 +501,17 @@
 </main>
 
 <footer class="end">
-  <p>That’s the last frame. <a class="link" href="#hero">Rewind</a></p>
-  <p>&copy; <span id="year">2026</span> Vicentiu Muraru</p>
-  <p>Working remotely, worldwide</p>
+  <p>Ăsta a fost ultimul cadru. <a class="link" href="#hero">Derulează la început</a></p>
+  <p>&copy; <span id="year">2026</span> Vicentiu Visuals, Vicentiu Muraru</p>
+  <p>Lucrez online, oriunde ești</p>
+  <details class="privacy">
+    <summary>Confidențialitate</summary>
+    <p>Site-ul ăsta nu folosește cookie-uri și nu te urmărește. Netlify, care îl găzduiește, primește adresa ta IP, ca orice server. Playerul YouTube se încarcă abia când apeși pe clipul lung, iar de acolo se aplică regulile YouTube. Mesajul tău ajunge la mine prin Instagram, WhatsApp sau email și îl folosesc doar ca să-ți răspund și să lucrăm împreună.</p>
+  </details>
 </footer>
+
+<!-- Phones only: slides in when no other button is on screen. contact.js shows and hides it. -->
+<a class="btn pill" id="pill" href="#contact" hidden>Vreau un clip</a>
 
 <!-- Breakdown: a side panel on wide screens, a bottom sheet on phones. script.js fills it from the reel. -->
 <dialog class="inspector" id="inspector" aria-labelledby="inspectorTitle">
@@ -424,7 +520,7 @@
       <span class="sheet-grip" aria-hidden="true"></span>
       <p class="client" id="inspectorClient"></p>
       <h2 id="inspectorTitle" tabindex="-1"></h2>
-      <button class="sheet-close" id="sheetClose" type="button" aria-label="Close breakdown"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13"/></svg></button>
+      <button class="sheet-close" id="sheetClose" type="button" aria-label="Închide detaliile montajului"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13"/></svg></button>
     </div>
     <div class="sheet-body" id="sheetBody">
       <p class="meta" id="inspectorMeta"></p>
@@ -438,6 +534,7 @@
   </div>
 </dialog>
 
-<script src="script.js?v=7" defer></script>
+<script src="contact.js?v=1" defer></script>
+<script id="mainScript" src="script.js?v=13" defer></script>
 </body>
 </html>

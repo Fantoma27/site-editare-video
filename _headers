@@ -1,0 +1,24 @@
+# Netlify reads this file from the published folder.
+#
+# The first line is a content policy that only reports to the browser console for now. Once the Netlify badge is gone
+# and the console stays clean, rename it to Content-Security-Policy and it starts blocking.
+# The sha256 value allows the small script in the head of index.html. Change that script and the value changes too:
+# the browser console prints the new one.
+/*
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-2MDnIC7D9xPGuaS8DjxxMrxVl/h35w0EiL7jPDF5MZs='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# These file names carry no version, so a replaced picture or video can take up to a week to reach returning visitors.
+# To show it at once, give the new file a new name.
+/assets/*
+  Cache-Control: public, max-age=604800
+
+# Safe for a year only because index.html asks for ?v=. Raise that number with every change to the file.
+/styles.css
+  Cache-Control: public, max-age=31536000, immutable
+/contact.js
+  Cache-Control: public, max-age=31536000, immutable
+/script.js
+  Cache-Control: public, max-age=31536000, immutable

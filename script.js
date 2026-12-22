@@ -54,6 +54,7 @@
   const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
   const pad = (n) => String(n).padStart(2, '0');
   const clock = (s) => Math.floor(s / 60) + ':' + pad(Math.floor(s % 60));
+  const lengthOf = (s) => clock(Math.round(s)); // a 29.7 s clip is a 30 second clip, as the text says
   const timecode = (s, fps) => {
     const frames = Math.floor(s * fps + 1e-6);
     const secs = Math.floor(frames / fps);
@@ -73,18 +74,15 @@
 
   /* ================= Headlines and entrances ================= */
 
-  // Headline widths only fit Archivo. If it never arrives, fall back to plain text.
-  let typeReady;
-  const typeIn = new Promise((resolve) => { typeReady = resolve; });
-  const settleType = (ok) => {
-    if (root.classList.contains('type-in') || root.classList.contains('type-off')) return;
-    root.classList.add(ok ? 'type-in' : 'type-off');
-    typeReady(ok);
-  };
-  if (document.fonts && document.fonts.load) {
-    document.fonts.load('860 40px Archivo').then((faces) => settleType(faces.length > 0), () => settleType(false));
-    setTimeout(() => settleType(false), 3000);
-  } else settleType(true);
+  // Headlines are readable at once in the system font. When Archivo is in, each word takes its fitted width.
+  const typeIn = new Promise((resolve) => {
+    if (!document.fonts) return;
+    document.fonts.load('860 40px Archivo').then((faces) => {
+      if (!faces.length) return;
+      root.classList.add('type-in');
+      resolve();
+    }, () => {});
+  });
 
   const entrances = $$('.block:not(#headline), .feature-body, .about-body > *, .contact-sub, .contact-body');
   entrances.forEach((node) => { node.setAttribute(node.matches('.block') ? 'data-pull' : 'data-rise', ''); });
@@ -107,13 +105,13 @@
     }, { threshold: [0, 0.4] }).observe(more);
   } else more.classList.add('is-live');
 
-  /* ================= Section timeline (header) and thumb dock (phones) =================
+  /* ================= Section timeline in the header =================
      measure() reads layout once and caches it; render() only writes.
      Each pin has a scroll stop (where its link lands) and an x position on the track.
      The playhead is interpolated between pins, so it sits exactly on a pin when that
      section is at the top of the screen. */
   const PAGE_SECONDS = 252;
-  const nav = $('#nav');
+  const header = $('.bar');
   const track = $('#track');
   const fill = $('#trackFill');
   const playhead = $('#playhead');
@@ -134,7 +132,7 @@
 
   function measure() {
     const last = ticks.length - 1;
-    const bar = phone.matches ? 0 : track.closest('.bar').offsetHeight;
+    const bar = header.offsetHeight;
     trackWidth = track.clientWidth;
     maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
     tops = sections.map((section) => section.getBoundingClientRect().top + window.scrollY - bar);
@@ -144,7 +142,7 @@
     if (phone.matches) {
       pins = ticks.map((_, i) => (i + 0.5) / ticks.length * trackWidth);
     } else {
-      const gap = 46; // keeps 44px touch targets apart
+      const gap = 74; // keeps the labels apart
       pins = stops.map((stop) => maxScroll ? stop / maxScroll * trackWidth : 0);
       for (let i = 1; i <= last; i++) pins[i] = Math.max(pins[i], pins[i - 1] + gap);
       pins[last] = trackWidth;
@@ -217,7 +215,7 @@
   track.addEventListener('pointermove', (event) => {
     if (grab === null || !event.isPrimary) return;
     if (!scrubbing) {
-      if (Math.abs(event.clientX - grab) < 5) return;
+      if (Math.abs(event.clientX - grab) < (event.pointerType === 'mouse' ? 5 : 14)) return; // a thumb rolls a little on every tap
       scrubbing = true;
       track.setPointerCapture(event.pointerId);
       root.classList.add('is-scrubbing');
@@ -232,12 +230,12 @@
     else steering = performance.now() + 1400;
   }, true);
 
-  /* The dock slides away while a reel plays or the page is read downwards,
+  /* On phones the bar slides away while a reel plays or the page is read downwards,
      and comes back on the first scroll up. */
-  let steering = 0; // ignore scrolls started by the dock itself
+  let steering = 0; // ignore scrolls started by the bar itself
   let lastY = window.scrollY;
   let travel = 0;
-  function tuck(away) { nav.classList.toggle('is-tucked', away || !!playing); }
+  function tuck(away) { header.classList.toggle('is-tucked', away || !!playing); }
   function watchScroll() {
     requestRender();
     const y = window.scrollY;
@@ -272,15 +270,16 @@
   /* ================= Playback core =================
      Everything that can play registers here: the monitor, four reels and YouTube.
      One plays at a time, and all of them share one sound switch. */
-  const YT = 'https://www.youtube.com';
+  const YT = 'https://www.youtube-nocookie.com';
   const players = [];
   let playing = null;   // the player that is running now
   let muted = false;
   let ytFrame = null;
 
+  const tellYouTube = (what) => ytFrame.contentWindow.postMessage('{"event":"command","func":"' + what + '","args":""}', YT);
   function pauseOthers(current) {
     players.forEach((player) => { if (player !== current) player.video.pause(); });
-    if (ytFrame && ytFrame !== current) ytFrame.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', YT);
+    if (ytFrame && ytFrame !== current) tellYouTube('pauseVideo');
   }
 
   const SPEAKER = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 6.500h3L9 3v12l-4-3.500H2z"/><path class="on" d="M11.800 6.200a4 4 0 010 5.600M13.900 4a7 7 0 010 10"/><path class="off" d="M12 6.800l4.400 4.400M16.400 6.800L12 11.200"/></svg>';
@@ -297,9 +296,10 @@
     muted = value;
     root.classList.toggle('is-muted', muted);
     players.forEach((player) => { player.video.muted = muted; });
+    if (ytFrame) tellYouTube(muted ? 'mute' : 'unMute');
     meters.forEach(({ button }) => {
-      button.querySelector('.label').textContent = muted ? 'Sound off' : 'Sound on';
-      button.setAttribute('aria-label', muted ? 'Sound off. Turn on for all videos' : 'Sound on. Turn off for all videos');
+      button.querySelector('.label').textContent = muted ? 'Sunet oprit' : 'Sunet pornit';
+      button.setAttribute('aria-label', muted ? 'Sunet oprit. Pornește-l pentru toate clipurile' : 'Sunet pornit. Oprește-l pentru toate clipurile');
     });
     if (muted) restMeters();
   }
@@ -341,7 +341,8 @@
     const box = el('div', { className: 'strip' }, image);
     box.setAttribute('aria-hidden', 'true');
     let wanted = false;
-    image.addEventListener('load', () => { if (wanted) box.classList.add('is-on'); });
+    let ready = false; // decoded, so showing it never costs a frame
+    image.addEventListener('load', () => image.decode().catch(() => {}).then(() => { ready = true; if (wanted) box.classList.add('is-on'); }));
     return {
       box,
       load() { if (url && !image.src) image.src = url; },
@@ -350,7 +351,7 @@
         image.style.transform = 'translate3d(' + (-(n % 6) * 100 / 6).toFixed(3) + '%,' + (-Math.floor(n / 6) * 25) + '%,0)';
         wanted = true;
         this.load();
-        if (image.complete && image.naturalWidth) box.classList.add('is-on');
+        if (ready) box.classList.add('is-on');
       },
       hide() { wanted = false; box.classList.remove('is-on'); }
     };
@@ -385,6 +386,9 @@
     video.addEventListener('loadedmetadata', () => { if (wanted !== null) player.seek(wanted); });
     video.addEventListener('seeked', flush);
     video.addEventListener('playing', () => { if (player.settled()) hooks.settle(); });
+    const busy = (on) => video.parentElement.classList.toggle('is-loading', on);
+    video.addEventListener('waiting', () => busy(true));
+    ['playing', 'pause', 'error'].forEach((type) => video.addEventListener(type, () => busy(false)));
     video.addEventListener('play', () => {
       pauseOthers(player);
       playing = player;
@@ -448,7 +452,7 @@
     const done = bar(' shots-bar--on');
     const head = el('div', { className: 'seek-head' });
     const range = el('input', { type: 'range', min: 0, max: Math.round(length * 10), step: 1, value: 0 });
-    range.setAttribute('aria-label', 'Seek ' + title);
+    range.setAttribute('aria-label', 'Derulează ' + title);
     const time = el('span', { className: 'time' });
     const sound = el('button', { type: 'button', className: 'sound' });
     const seek = el('div', { className: 'seek' }, bar(''), done, head, range);
@@ -463,8 +467,8 @@
       done.style.setProperty('--p', part.toFixed(2) + '%');
       head.style.transform = 'translate3d(' + part.toFixed(2) + '%,0,0)';
       range.value = Math.round(seconds * 10);
-      range.setAttribute('aria-valuetext', clock(seconds) + ' of ' + clock(length));
-      const text = clock(seconds) + ' / ' + clock(length);
+      range.setAttribute('aria-valuetext', clock(seconds) + ' din ' + lengthOf(length));
+      const text = clock(seconds) + ' / ' + lengthOf(length);
       if (time.textContent !== text) time.textContent = text;
     }
 
@@ -475,7 +479,7 @@
       sync(on) {
         box.classList.toggle('is-playing', on);
         row.classList.toggle('is-watching', on);
-        toggle.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + title);
+        toggle.setAttribute('aria-label', (on ? 'Oprește ' : 'Pornește ') + title);
         if (on) setOpen(index);
       }
     });
@@ -485,7 +489,7 @@
     const reel = {
       id, title, index, length, cuts, shots, article, box, video, strip, player,
       src: $('source', video) ? $('source', video).src : video.src,
-      poster: video.poster,
+      poster: video.dataset.poster,
       playFrom(seconds) {
         started = true;
         player.warm('auto');
@@ -558,14 +562,29 @@
     return reel;
   });
 
-  // Load a reel's metadata shortly before it is needed.
-  if (canObserve) {
+  // Posters, then a reel's metadata, load shortly before they are needed, and never before the hero is done.
+  const showPosters = () => reels.forEach(({ video }) => { if (!video.poster) video.poster = video.dataset.poster; });
+  function loadNearby() {
+    removeEventListener('scroll', loadNearby);
+    removeEventListener('load', loadNearby);
+    if (!canObserve) { showPosters(); return; }
+    const posters = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      showPosters();
+      posters.disconnect();
+    }, { rootMargin: '600px 0px' });
+    posters.observe(row);
     const near = new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       reels.find((reel) => reel.box === entry.target).player.warm('metadata');
       near.unobserve(entry.target);
     }), { rootMargin: '600px 0px' });
     reels.forEach((reel) => near.observe(reel.box));
+  }
+  if (document.readyState === 'complete') loadNearby();
+  else {
+    addEventListener('load', loadNearby);
+    addEventListener('scroll', loadNearby, { passive: true });
   }
 
   function setOpen(index) {
@@ -580,7 +599,7 @@
   const count = el('p');
   const pages = reels.map((reel) => {
     const button = el('button', { type: 'button' }, el('i'));
-    button.setAttribute('aria-label', 'Show ' + reel.title);
+    button.setAttribute('aria-label', 'Arată ' + reel.title);
     button.addEventListener('click', () => slideTo(reel.index, true));
     return button;
   });
@@ -606,12 +625,12 @@
       if (i === Math.round(at)) page.setAttribute('aria-current', 'true'); else page.removeAttribute('aria-current');
     });
     setOpen(Math.round(at));
-    const text = Math.round(at) === last ? (last + 1) + ' of ' + (last + 1) + ', for now' : (Math.round(at) + 1) + ' of ' + (last + 1);
+    const text = Math.round(at) === last ? (last + 1) + ' din ' + (last + 1) + ', deocamdată' : (Math.round(at) + 1) + ' din ' + (last + 1);
     if (count.textContent !== text) count.textContent = text;
   }
   row.addEventListener('scroll', () => { if (!rowFrame) rowFrame = requestAnimationFrame(readRow); }, { passive: true });
   phone.addEventListener('change', readRow);
-  setOpen(0);
+  setOpen(Math.max(0, articles.findIndex((article) => '#' + article.id === location.hash)));
   readRow();
 
   // Brings a reel on screen and plays it. play() runs inside the tap, which phones require.
@@ -632,13 +651,18 @@
   const timeline = $('#timeline');
   const reelName = $('#reelName');
   const reelTime = $('#reelTime');
-  const clips = $$('.clip', timeline);
+  // A clip whose link matches no reel is left out, so one wrong name cannot stop everything below.
+  const clips = $$('.clip', timeline).filter((clip) => {
+    const known = reels.some((reel) => '#reel-' + reel.id === clip.hash);
+    if (!known) { clip.remove(); console.warn('Hero timeline: no reel on the page has the id "' + clip.hash.slice(1) + '"'); }
+    return known;
+  });
   const sequence = clips.map((clip) => reels.find((reel) => '#reel-' + reel.id === clip.hash));
   const starts = sequence.map((_, i) => sequence.slice(0, i).reduce((sum, reel) => sum + reel.length, 0));
   const total = sequence.reduce((sum, reel) => sum + reel.length, 0);
   const allCuts = sequence.flatMap((reel, i) => [starts[i], ...reel.cuts.map((cut) => starts[i] + cut)]);
   const monitorStrips = sequence.map((reel) => makeStrip(reel.article.dataset.strip, reel.length));
-  const screen = el('video', { playsInline: true, preload: 'none', width: 1080, height: 1920 });
+  const screen = el('video', { playsInline: true, preload: 'none', width: 720, height: 1280 });
   const button = el('button', { type: 'button', className: 'monitor-play', id: 'monitorPlay' }, el('span', { className: 'glyph' }));
   let pos = 0;          // showreel position in seconds
   let live = -1;        // clip under the playhead
@@ -677,7 +701,7 @@
   const ghost = el('div', { className: 'ghost' });
   const scrub = el('div', { className: 'scrub', tabIndex: 0 });
   scrub.setAttribute('role', 'slider');
-  scrub.setAttribute('aria-label', 'Showreel position');
+  scrub.setAttribute('aria-label', 'Poziția în showreel');
   scrub.setAttribute('aria-valuemin', 0);
   scrub.setAttribute('aria-valuemax', Math.round(total));
   // The slider replaces the plain links, which stay for visitors without JavaScript.
@@ -710,7 +734,7 @@
     pos = clamp(t, 0, total);
     const [i, local] = locate(pos);
     headLine.style.transform = 'translate3d(' + (pos / total * 100).toFixed(3) + '%,0,0)';
-    reelTime.textContent = timecode(pos, 50);
+    reelTime.textContent = timecode(pos, 25); // the reels are 25 fps
     if (i !== live) {
       if (live >= 0) clips[live].classList.remove('is-live');
       clips[i].classList.add('is-live');
@@ -718,7 +742,7 @@
       live = i;
     }
     scrub.setAttribute('aria-valuenow', Math.round(pos));
-    scrub.setAttribute('aria-valuetext', sequence[i].title + ', ' + clock(local) + ' of ' + clock(sequence[i].length));
+    scrub.setAttribute('aria-valuetext', sequence[i].title + ', ' + clock(local) + ' din ' + lengthOf(sequence[i].length));
   }
 
   const reelPlayer = makePlayer(screen, {
@@ -727,9 +751,9 @@
     settle() { if (loaded >= 0) { screen.classList.add('is-ready'); clearFrame(); } },
     sync(on) {
       monitor.classList.toggle('is-playing', on);
-      button.setAttribute('aria-label', on ? 'Pause the showreel' : 'Play the showreel');
+      button.setAttribute('aria-label', on ? 'Oprește showreelul' : 'Pornește showreelul');
       $$('.key').forEach((key) => key.classList.toggle('is-lit', on && key.dataset.key === 'l'));
-      if (!on) screen.playbackRate = 1;
+      if (!on && !screen.ended) screen.playbackRate = 1; // the next clip keeps the speed
     }
   });
   pauseWhenGone(monitor, reelPlayer);
@@ -783,7 +807,6 @@
     if (event.button !== 0 || !event.isPrimary) return;
     stopRun();
     hold = { x: event.clientX, moved: false, resume: !screen.paused, cut: -1 };
-    monitorStrips.forEach((strip) => strip.load());
     if (event.pointerType === 'mouse') scrub.setPointerCapture(event.pointerId);
   });
   scrub.addEventListener('pointermove', (event) => {
@@ -807,7 +830,10 @@
     if (!hold) return;
     const { moved, resume } = hold;
     hold = null;
-    if (event.type === 'pointercancel') return;
+    if (event.type === 'pointercancel') { // the browser took over, for example to scroll
+      if (moved && screen.paused) monitor.classList.remove('is-skimming');
+      return;
+    }
     const t = timeAt(event);
     if (!moved && (event.pointerType === 'mouse' || inPlace())) roll(t);
     else if (moved && resume) roll(t);
@@ -824,7 +850,6 @@
     monitor.classList.remove('is-skimming');
     if (pos === 0 && still.dataset.clip !== '0') { still.dataset.clip = 0; still.src = sequence[0].poster; }
   });
-  scrub.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') monitorStrips.forEach((strip) => strip.load()); });
 
   function nudge(t) {
     stopRun();
@@ -839,8 +864,9 @@
     const step = event.shiftKey ? 5 : 1;
     const keys = {
       ArrowRight: () => nudge(pos + step), ArrowLeft: () => nudge(pos - step),
-      ArrowDown: () => nudge(allCuts.find((cut) => cut > pos + 0.05) || pos),
-      ArrowUp: () => nudge(allCuts.filter((cut) => cut < pos - 0.05).pop() || 0),
+      ArrowUp: () => nudge(allCuts.find((cut) => cut > pos + 0.05) || pos), // next cut: on a slider, up means further
+      ArrowDown: () => nudge(allCuts.filter((cut) => cut < pos - 0.05).pop() || 0),
+      PageUp: () => nudge(pos + 10), PageDown: () => nudge(pos - 10),
       Home: () => nudge(0), End: () => nudge(total - 0.5),
       Enter: toggleReel, ' ': toggleReel
     };
@@ -849,22 +875,31 @@
     keys[event.key]();
   });
 
-  /* The opening run: the headline is spoken word by word while the playhead crosses the
-     whole showreel once. Under five cuts a second, runs once, and any touch ends it. */
+  /* The opening run: a highlight runs over the headline while the playhead crosses the
+     whole showreel once. No word is ever hidden. It runs once, any touch ends it, and it is
+     skipped when the page took long to load, because by then the visitor is already reading. */
   const RUN = 2500;
-  const words = $$('#headline .ln > span');
-  const says = [0, 0.17, 0.31, 0.44, 0.58, 0.76];
+  const FADE = 200;
+  // How the playhead crosses the timeline: fast start, slow finish. A higher power is a stronger slowdown.
+  const glide = (part) => 1 - (1 - part) ** 3;
+  // The pink highlight wipes over each word but the last, which is always pink. Every wipe starts fast and
+  // lands softly; as one word fills, the word before it empties. Times are shares of the run.
+  const words = $$('#headline .ln:not(.ln--plate) > span');
+  const WIPE = 0.18;
+  const says = [0, 0.096, 0.2, 0.316, 0.448, 0.6]; // when each word starts, then when the last one empties
+  const wiped = (part, i) => glide(clamp((part - says[i]) / WIPE, 0, 1)).toFixed(4);
   let endRun = null;
   function stopRun() { if (endRun) endRun(); }
   function run() {
-    if (calm.matches || window.scrollY > 40 || document.hidden) return;
+    if (calm.matches || window.scrollY > 40 || document.hidden || performance.now() > 3000) return;
     const line = navigator.connection || {};
-    const slow = line.saveData || /2g|3g/.test(line.effectiveType || '');
+    const slow = line.saveData || /2g|3g/.test(line.effectiveType || '') || performance.now() > 1500;
     const sheet = el('img', { alt: '' });
     if (!slow) sheet.src = 'assets/img/montage.webp';
     const box = el('div', { className: 'montage' }, sheet);
     box.style.visibility = 'hidden';
     still.after(box);
+    words.forEach((word) => { word.dataset.word = word.textContent; });
     root.classList.add('is-rolling');
     rolling = true;
     let begun = 0;
@@ -875,19 +910,24 @@
       rolling = false;
       cancelAnimationFrame(raf);
       root.classList.remove('is-rolling');
-      words.forEach((word) => { word.classList.remove('is-now', 'is-said'); word.parentNode.classList.remove('is-now'); });
+      words.forEach((word) => { word.style.removeProperty('--in'); word.style.removeProperty('--gone'); });
       box.remove();
+      headLine.style.opacity = '';
       mark(0);
     };
     const step = (now) => {
       begun = begun || now;
-      const part = (now - begun) / RUN;
-      if (part >= 1) { endRun(); return; }
-      const say = says.filter((at) => at <= part).length - 1;
+      const over = now - begun - RUN; // after landing it fades out, then back in at 0:00
+      if (over >= FADE) {
+        endRun();
+        headLine.animate([{ opacity: 0 }, { opacity: 1 }], 300);
+        return;
+      }
+      if (over > 0) headLine.style.opacity = (1 - over / FADE).toFixed(2);
+      const part = Math.min(1, (now - begun) / RUN);
       words.forEach((word, i) => {
-        word.classList.toggle('is-said', i <= say);
-        word.classList.toggle('is-now', i === say);
-        word.parentNode.classList.toggle('is-now', i === say);
+        word.style.setProperty('--in', wiped(part, i));
+        word.style.setProperty('--gone', wiped(part, i + 1));
       });
       const n = Math.min(11, Math.floor(part * 12));
       if (n !== shot && sheet.complete && sheet.naturalWidth) {
@@ -895,18 +935,29 @@
         box.style.visibility = '';
         sheet.style.transform = 'translate3d(' + (-(n % 6) * 100 / 6).toFixed(3) + '%,' + (-Math.floor(n / 6) * 50) + '%,0)';
       }
-      headLine.style.transform = 'translate3d(' + (part * 100).toFixed(2) + '%,0,0)';
+      headLine.style.transform = 'translate3d(' + (glide(part) * 100).toFixed(2) + '%,0,0)';
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
   }
   mark(0);
   reelPlayer.sync(false);
-  typeIn.then((ok) => { if (ok) run(); });
+  typeIn.then(run);
+
+  // The font changes the page height while the browser is still scrolling to the #section in the address.
+  const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (target && !performance.getEntriesByType('navigation').some((entry) => entry.type === 'back_forward')) {
+    let moved = false;
+    ['wheel', 'touchstart', 'keydown'].forEach((type) => addEventListener(type, () => { moved = true; }, { once: true, passive: true }));
+    const land = () => requestAnimationFrame(() => { if (!moved) target.scrollIntoView({ behavior: 'instant' }); });
+    typeIn.then(land);
+    addEventListener('load', () => setTimeout(land, 100), { once: true });
+  }
 
   /* ================= J, K and L =================
      L plays, and again goes faster. K stops. J steps back two seconds.
-     They act on whatever is on screen: the monitor in the hero, the open reel in Work. */
+     They act on the monitor in the hero or the open reel in Work, and only after one of them was
+     clicked or reached with Tab, so they never surprise someone who uses the keyboard to read. */
   const keycaps = $('#keys');
   keycaps.hidden = false;
   function press(key, target) {
@@ -928,10 +979,11 @@
     const key = event.target.closest('.key');
     if (key) press(key.dataset.key, heroTarget);
   });
-  const typing = (event) => event.metaKey || event.ctrlKey || event.altKey || inspector.open || /^(text|email|search)$/.test(event.target.type || '');
+  const typing = (event) => event.metaKey || event.ctrlKey || event.altKey || inspector.open || /^(text|textarea|email|search)$/.test(event.target.type || '');
   addEventListener('keydown', (event) => {
     const key = event.key.toLowerCase();
-    if (!'jkl'.includes(key) || key.length !== 1 || typing(event)) return;
+    if (!'jkl'.includes(key) || key.length !== 1 || event.repeat || typing(event)) return;
+    if (!event.target.closest('#hero, #stage')) return;
     const half = window.innerHeight / 2;
     const inView = (node) => { const rect = node.getBoundingClientRect(); return rect.top < half && rect.bottom > half; };
     if (inView($('#hero'))) {
@@ -965,12 +1017,12 @@
     if (phone.matches) reel.video.pause();
     $('#inspectorClient').textContent = $('.client', reel.article).textContent;
     $('#inspectorTitle').textContent = reel.title;
-    $('#inspectorMeta').replaceChildren(...['9:16', clock(reel.length), reel.shots.length + ' shots'].map((text) => el('span', { textContent: text })));
+    $('#inspectorMeta').replaceChildren(...['9:16', lengthOf(reel.length), reel.shots.length + ' cadre'].map((text) => el('span', { textContent: text })));
     shotList.replaceChildren(...reel.shots.map((shot, i) => {
       const strip = makeStrip(reel.article.dataset.strip, reel.length);
       strip.at((shot.from + shot.to) / 2);
       const jump = el('button', { type: 'button' }, strip.box);
-      jump.setAttribute('aria-label', 'Play from shot ' + (i + 1) + ', ' + clock(shot.from));
+      jump.setAttribute('aria-label', 'Pornește de la cadrul ' + (i + 1) + ', ' + clock(shot.from));
       jump.addEventListener('click', () => { closeBreakdown(); jumpTo(reel, shot.from + 0.04); });
       const item = el('li', {}, jump);
       item.style.flexGrow = (shot.to - shot.from).toFixed(2);
@@ -985,25 +1037,31 @@
     inspector.showModal();
     sheetBody.scrollTop = 0;
     $('#inspectorTitle').focus({ preventScroll: true });
+    inspector.scrollTo(0, 0); // older browsers scroll the hidden panel into view, which skips the slide
     trigger.setAttribute('aria-expanded', 'true');
-    requestAnimationFrame(() => requestAnimationFrame(() => inspector.classList.add('is-in')));
+    requestAnimationFrame(() => requestAnimationFrame(() => inspector.classList.toggle('is-in', inspector.open))); // Esc may have closed it by now
     inspectorShot(reel, reel.video.currentTime);
   }
   function closeBreakdown() {
-    if (!inspector.open || !inspector.classList.contains('is-in')) return;
+    if (!inspector.open) return;
+    if (!inspector.classList.contains('is-in')) { inspector.close(); return; } // Esc before it has started to slide
     inspector.classList.remove('is-in');
     sheet.style.transform = '';
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      inspector.close();
-      if (opener) { opener.setAttribute('aria-expanded', 'false'); opener.focus({ preventScroll: true }); }
-      inspected = null;
-    };
-    sheet.addEventListener('transitionend', finish, { once: true });
-    setTimeout(finish, 520);
+    // Close once the panel itself has slid away. Buttons inside it have their own short animations.
+    Promise.allSettled(sheet.getAnimations().map((move) => move.finished)).then(() => inspector.close());
   }
+  // After a tap the button gets the focus back without the white frame, which is there for the keyboard.
+  let withKeys = false;
+  addEventListener('keydown', () => { withKeys = true; }, true);
+  addEventListener('pointerdown', () => { withKeys = false; }, true);
+  inspector.addEventListener('close', () => {
+    inspector.classList.remove('is-in');
+    if (opener) {
+      opener.setAttribute('aria-expanded', 'false');
+      opener.focus({ preventScroll: true, ...(withKeys ? {} : { focusVisible: false }) });
+    }
+    inspected = null;
+  });
   $$('[data-breakdown]').forEach((trigger) => {
     trigger.hidden = false;
     trigger.addEventListener('click', () => openBreakdown(reels.find((reel) => reel.article.contains(trigger)), trigger));
@@ -1078,6 +1136,27 @@
     jumpTo(reel);
   }));
 
+  /* ================= FAQ: folds like the services =================
+     A closing <details> hides its answer at once, so it stays open until the fold has finished. */
+  $$('.faq details').forEach((item) => {
+    const ask = $('summary', item);
+    const panel = el('div', { className: 'row-panel' }, el('div', {}, ...[...item.children].filter((node) => node !== ask)));
+    item.append(panel);
+    item.classList.toggle('is-open', item.open);
+    ask.addEventListener('click', (event) => {
+      event.preventDefault();
+      const opening = !item.classList.contains('is-open');
+      if (opening) { item.open = true; void panel.offsetHeight; }
+      item.classList.toggle('is-open', opening);
+      if (opening) return;
+      Promise.allSettled(panel.getAnimations().map((fold) => fold.finished)).then(() => {
+        if (!item.classList.contains('is-open')) item.open = false;
+      });
+    });
+    // Opened by the browser itself, for example when a page search finds the answer
+    item.addEventListener('toggle', () => { if (item.open) item.classList.add('is-open'); });
+  });
+
   /* ================= YouTube =================
      The still is swapped for the real player on click. YouTube rejects embeds that have no
      web origin (Error 153), so a page opened straight from disk gets a plain link instead.
@@ -1088,19 +1167,20 @@
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     if (!onWeb) {
-      const out = el('a', { className: 'btn', href: link.href, target: '_blank', rel: 'noopener', textContent: 'Watch on YouTube' });
-      link.replaceWith(el('div', { className: 'offline' }, el('p', { textContent: 'YouTube only plays inside a published page, and this one is open from a folder.' }), out));
+      const out = el('a', { className: 'btn', href: link.href, target: '_blank', rel: 'noopener', textContent: 'Vezi pe YouTube' });
+      link.replaceWith(el('div', { className: 'offline' }, el('p', { textContent: 'YouTube pornește doar într-o pagină publicată, iar aceasta e deschisă dintr-un folder.' }), out));
       out.focus();
       return;
     }
     const iframe = el('iframe', { title: link.dataset.title, allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowFullscreen: true });
     iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     // The last three parameters let the reels and this player pause each other.
-    iframe.src = YT + '/embed/' + link.dataset.youtube + '?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    iframe.src = YT + '/embed/' + link.dataset.youtube + '?autoplay=1' + (muted ? '&mute=1' : '') + '&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
     iframe.addEventListener('load', () => iframe.contentWindow.postMessage('{"event":"listening","id":1}', YT));
     pauseOthers(iframe);
     ytFrame = iframe;
     link.replaceWith(iframe);
+    pauseWhenGone(iframe, { video: { pause: () => tellYouTube('pauseVideo') } });
     iframe.focus();
   }));
   addEventListener('message', (event) => {
@@ -1111,47 +1191,6 @@
     if (state === 1 && ytFrame.dataset.state !== '1') pauseOthers(ytFrame);
     if (typeof state === 'number') ytFrame.dataset.state = state;
   });
-
-  /* ================= Contact ================= */
-  const brief = $('#brief');
-  const draft = $('#draft');
-  const write = $('#writeEmail');
-  const mail = write.href.split('?')[0];
-  function compose() {
-    const what = brief.elements.what.value;
-    const when = brief.elements.when.value;
-    const by = when === 'no rush' ? 'There’s no rush.' : 'Ideally ' + when + '.';
-    const bold = (text) => el('b', { textContent: text });
-    draft.replaceChildren('Hi Vicentiu, I need ', bold(what), '. ', bold(by));
-    const body = 'Hi Vicentiu,\r\n\r\nI need ' + what + '. ' + by + '\r\n\r\nThe goal: \r\nWhere it will be posted: \r\nFootage I have: \r\n\r\nThanks,\r\n';
-    write.href = mail + '?subject=' + encodeURIComponent('Video project') + '&body=' + encodeURIComponent(body);
-  }
-  brief.hidden = false;
-  brief.addEventListener('change', compose);
-  brief.addEventListener('submit', (event) => event.preventDefault());
-  compose();
-
-  const copy = $('#copyEmail');
-  const copyStatus = $('#copyStatus');
-  let copyTimer = 0;
-  if (navigator.clipboard) {
-    copy.hidden = false;
-    copy.addEventListener('click', () => navigator.clipboard.writeText(copy.dataset.email).then(() => {
-      copy.classList.add('is-copied');
-      copyStatus.textContent = 'Email address copied.';
-      buzz(12);
-    }, () => {
-      copyStatus.textContent = 'Copying was blocked. The address is written below.';
-      $('.copy-idle', copy).textContent = 'Blocked, see below';
-    }).then(() => {
-      clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => {
-        copy.classList.remove('is-copied');
-        copyStatus.textContent = '';
-        $('.copy-idle', copy).textContent = 'Copy address';
-      }, 2600);
-    }));
-  }
 
   /* ================= Start ================= */
   soundButton($('.bar > .sound'));
